@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant X Management</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <h1>RESTAURANT <span>X</span></h1>
+    <p>Management System</p>
+    <input id="username" placeholder="Username" value="admin">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="login()">LOGIN</button>
+    <small>Demo Login: admin / 1234</small>
+    <p id="loginError" class="error"></p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+<aside class="sidebar">
+  <h2>RESTAURANT <span>X</span></h2>
+  <p class="side-label">MANAGEMENT</p>
+  <button class="nav active" data-page="dashboard">Dashboard</button>
+  <button class="nav" data-page="orders">Orders</button>
+  <button class="nav" data-page="kitchen">Kitchen Display</button>
+  <button class="nav" data-page="tables">Tables & QR</button>
+  <button class="nav" data-page="menu">Food Menu</button>
+  <button class="nav" data-page="billing">Billing</button>
+  <button class="nav" data-page="reports">Sales Reports</button>
+  <button class="nav" data-page="inventory">Inventory / Stock</button>
+  <button class="nav" data-page="staff">Staff Management</button>
+  <button class="nav" data-page="attendance">Staff Attendance</button>
+  <button class="nav" data-page="salary">Salary Reports</button>
+  <button class="nav" data-page="customer">Customer Ordering</button>
+  <button class="nav" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div>
+    <h2 id="pageTitle">Dashboard</h2>
+    <p id="todayDate"></p>
+  </div>
+  <span>Administrator</span>
+</header>
+
+<section id="dashboard" class="page">
+  <div class="welcome">
+    <h1>Restaurant Overview</h1>
+    <p>Welcome Back, Admin!</p>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><p>Total Revenue</p><h2 id="totalRevenue">₹0</h2></div>
+    <div class="stat-card"><p>Total Orders</p><h2 id="totalOrders">0</h2></div>
+    <div class="stat-card"><p>Available Tables</p><h2 id="availableTables">0</h2></div>
+    <div class="stat-card"><p>Pending Orders</p><h2 id="pendingOrders">0</h2></div>
+  </div>
+  <div class="panel"><h3>Recent Orders</h3><div id="recentOrders"></div></div>
+</section>
+
+<section id="orders" class="page hidden">
+  <div class="panel"><h3>All Orders</h3><h3>Customer Orders - Approval Required</h3>
+<div id="approvalOrders"></div><div id="ordersList"></div></div>
+</section>
+
+<section id="kitchen" class="page hidden">
+  <div class="panel"><h3>Kitchen Display</h3><div id="kitchenOrders" class="grid"></div></div>
+</section>
+
+<section id="tables" class="page hidden">
+  <div class="panel">
+    <h3>Restaurant Tables</h3>
+    <button onclick="addTable()">+ Add Table</button>
+    <div id="tableGrid" class="grid"></div>
+  </div>
+  <div class="panel"><h3>Table QR Code</h3><div id="qrArea"></div></div>
+</section>
+
+<section id="menu" class="page hidden">
+  <div class="panel">
+    <h3>Food Menu Management</h3>
+    <button onclick="addFood()">+ Add Food</button>
+    <div id="menuGrid" class="grid"></div>
+  </div>
+</section>
+
+<section id="billing" class="page hidden">
+  <div class="panel">
+    <h3>Billing & Invoices</h3>
+    <label>Select Order</label>
+    <select id="billOrder" onchange="renderBill()"></select>
+    <label>Payment Method</label>
+    <select id="paymentMethod"><option>Cash</option><option>UPI</option><option>Online (Demo)</option></select>
+    <div id="billDetails"></div>
+    <button onclick="completePayment()">Mark Paid</button>
+    <button onclick="printBill()">Print Invoice</button>
+  </div>
+</section>
+
+<section id="reports" class="page hidden">
+  <div class="stats">
+    <div class="stat-card"><p>Gross Sales</p><h2 id="reportSales">₹0</h2></div>
+    <div class="stat-card"><p>Paid Orders</p><h2 id="paidOrders">0</h2></div>
+    <div class="stat-card"><p>Average Order</p><h2 id="averageOrder">₹0</h2></div>
+  </div>
+  <div class="panel"><h3>Sales Summary</h3><div id="salesSummary"></div></div>
+</section>
+
+<section id="inventory" class="page hidden">
+  <div class="panel">
+    <h3>Inventory Management</h3>
+    <input id="stockName" placeholder="Item Name">
+    <input id="stockQty" type="number" min="0" placeholder="New Stock Quantity">
+    <input id="stockUnit" placeholder="Unit (kg, litre, packet)">
+    <button onclick="addStock()">Add / Receive Stock</button>
+    <div id="stockList"></div>
+  </div>
+</section>
+
+<section id="staff" class="page hidden">
+  <div class="panel">
+    <h3>Staff Management</h3>
+    <input id="staffName" placeholder="Staff Name">
+    <input id="staffPhone" placeholder="Mobile Number">
+    <input id="staffSalary" type="number" placeholder="Monthly Salary">
+    <button onclick="addStaff()">Add Staff</button>
+    <div id="staffList"></div>
+  </div>
+</section>
+
+<section id="attendance" class="page hidden">
+  <div class="panel">
+    <h3>Staff Attendance</h3>
+    <label>Select Date</label>
+    <input id="attendanceDate" type="date">
+    <div id="attendanceList"></div>
+  </div>
+</section>
+
+<section id="salary" class="page hidden">
+  <div class="panel">
+    <h3>Monthly Salary Report</h3>
+    <input id="salaryMonth" type="month">
+    <div id="salaryReport"></div>
+  </div>
+</section>
+
+<section id="customer" class="page hidden">
+  <div class="customer-heading">
+    <h1>RESTAURANT <span>X</span></h1>
+    <p>Delicious Food, Unforgettable Moments</p>
+  </div>
+  <div class="panel">
+    <h3>Order Type</h3>
+    <select id="orderType" onchange="toggleDelivery()">
+      <option value="table">Dine In - Table Order</option>
+      <option value="delivery">Home Delivery</option>
+    </select>
+    <div class="form-group">
+    <label for="customerCategory">Select Menu Category</label>
+    <select id="customerCategory" onchange="filterCustomerCategory(this.value)">
+        <option value="All">All Items</option>
+    </select>
+</div>
+    <div id="tableFields">
+      <label>Select Table</label>
+      <select id="customerTable"></select>
+    </div>
+    <div id="tablePinBox">
+  <label>Table Verification PIN</label>
+  <input
+    id="tablePin"
+    type="password"
+    maxlength="6"
+    inputmode="numeric"
+    placeholder="Enter PIN provided by staff"
+  >
+  <p class="pin-note">
+    Ask restaurant staff for your table PIN.
+  </p>
+</div>
+    <input id="customerName" placeholder="Customer Name">
+    <div id="deliveryFields" class="hidden">
+      <input id="customerPhone" placeholder="Mobile Number">
+      <textarea id="customerAddress" placeholder="Full Delivery Address"></textarea>
+    </div>
+  </div>
+  <div id="customerMenu" class="grid"></div>
+  <!-- CUSTOMER GAMES -->
+<div class="panel games-panel">
+  <h3>🎮 Play Games & Win Rewards</h3>
+  <p>Play games and collect reward points.</p>
+
+  <div class="grid">
+
+    <div class="game-card">
+      <h3>🎡 Spin & Win</h3>
+      <p>Try your luck and win points.</p>
+      <button onclick="playSpin()">SPIN NOW</button>
+      <h3 id="spinResult">0 Points</h3>
+    </div>
+
+    <div class="game-card">
+      <h3>🧠 Memory Match</h3>
+      <p>Match the correct symbols.</p>
+      <button onclick="startMemoryGame()">PLAY GAME</button>
+      <div id="memoryGame"></div>
+    </div>
+
+    <div class="game-card">
+      <h3>🔢 Guess Number</h3>
+      <p>Guess a number between 1 and 10.</p>
+      <input id="guessNumber" type="number" min="1" max="10">
+      <button onclick="playGuessNumber()">GUESS</button>
+      <p id="guessResult"></p>
+    </div>
+
+    <div class="game-card">
+      <h3>🎁 Scratch & Win</h3>
+      <p>Reveal your reward.</p>
+      <button onclick="playScratch()">SCRATCH NOW</button>
+      <h3 id="scratchResult">Your Reward</h3>
+    </div>
+
+  </div>
+
+  <h3>Your Reward Points: <span id="rewardPoints">0</span></h3>
+</div>
+  <div class="panel">
+    <h3>Your Cart</h3>
+    <div id="cartItems"></div>
+    <h3>Total: <span id="cartTotal">₹0</span></h3>
+    <button onclick="placeOrder()">PLACE ORDER</button>
+  </div>
+</section>
+
+<footer>© 2026 RESTAURANT X</footer>
+</main>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script src="script.js"></script>
+
+</body>
+</html>
